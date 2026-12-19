@@ -1,3 +1,5 @@
+![Todo app screenshot](docs/screenshot.png)
+
 # orca-todo-test
 
 A one-page todo app. Add todos, mark them done, and delete them. The list is saved in the browser's `localStorage`, so it survives a page reload.
