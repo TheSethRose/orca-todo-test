@@ -100,4 +100,14 @@ describe("saveTodos / loadTodos", () => {
 			{ id: "d", text: "Also good", done: true },
 		]);
 	});
+
+	test("returns an empty list when storage access throws", () => {
+		const blocked: TodoStorage = {
+			getItem: () => {
+				throw new Error("SecurityError");
+			},
+			setItem: () => {},
+		};
+		expect(loadTodos(blocked)).toEqual([]);
+	});
 });

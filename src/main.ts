@@ -22,8 +22,19 @@ let todos: Todo[] = loadTodos(localStorage);
 
 function update(next: Todo[]): void {
 	todos = next;
-	saveTodos(localStorage, todos);
 	render();
+	try {
+		saveTodos(localStorage, todos);
+	} catch (error) {
+		console.warn("Could not save todos", error);
+	}
+}
+
+function newId(): string {
+	// randomUUID only exists in secure contexts (HTTPS or localhost).
+	return typeof crypto.randomUUID === "function"
+		? crypto.randomUUID()
+		: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }
 
 function renderItem(todo: Todo): HTMLLIElement {
@@ -61,7 +72,7 @@ function render(): void {
 
 form.addEventListener("submit", (event) => {
 	event.preventDefault();
-	const next = addTodo(todos, input.value, crypto.randomUUID());
+	const next = addTodo(todos, input.value, newId());
 	if (next !== todos) update(next);
 	input.value = "";
 	input.focus();

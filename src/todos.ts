@@ -40,10 +40,10 @@ function isTodo(value: unknown): value is Todo {
 }
 
 export function loadTodos(storage: TodoStorage): Todo[] {
-	const raw = storage.getItem(STORAGE_KEY);
-	if (raw === null) return [];
 	let parsed: unknown;
 	try {
+		const raw = storage.getItem(STORAGE_KEY);
+		if (raw === null) return [];
 		parsed = JSON.parse(raw);
 	} catch {
 		return [];
