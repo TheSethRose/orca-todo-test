@@ -3,6 +3,7 @@ import {
 	addTodo,
 	deleteTodo,
 	loadTodos,
+	openStorage,
 	saveTodos,
 	type TodoStorage,
 	toggleTodo,
@@ -101,6 +102,26 @@ describe("saveTodos / loadTodos", () => {
 		]);
 	});
 
+	test("keeps only the first stored todo for each id", () => {
+		const stored = JSON.stringify([
+			{ id: "a", text: "First", done: false },
+			{ id: "b", text: "Other", done: false },
+			{ id: "a", text: "Duplicate", done: true },
+		]);
+		const todos = loadTodos(memoryStorage({ todos: stored }));
+		expect(todos).toEqual([
+			{ id: "a", text: "First", done: false },
+			{ id: "b", text: "Other", done: false },
+		]);
+		expect(toggleTodo(todos, "a")).toEqual([
+			{ id: "a", text: "First", done: true },
+			{ id: "b", text: "Other", done: false },
+		]);
+		expect(deleteTodo(todos, "a")).toEqual([
+			{ id: "b", text: "Other", done: false },
+		]);
+	});
+
 	test("returns an empty list when storage access throws", () => {
 		const blocked: TodoStorage = {
 			getItem: () => {
@@ -109,5 +130,22 @@ describe("saveTodos / loadTodos", () => {
 			setItem: () => {},
 		};
 		expect(loadTodos(blocked)).toEqual([]);
+	});
+});
+
+describe("openStorage", () => {
+	test("returns the real storage when the getter works", () => {
+		const storage = memoryStorage();
+		expect(openStorage(() => storage)).toBe(storage);
+	});
+
+	test("falls back to working in-memory storage when the getter throws", () => {
+		const storage = openStorage(() => {
+			throw new Error("SecurityError");
+		});
+		expect(loadTodos(storage)).toEqual([]);
+		const todos = [{ id: "a", text: "One", done: false }];
+		saveTodos(storage, todos);
+		expect(loadTodos(storage)).toEqual(todos);
 	});
 });

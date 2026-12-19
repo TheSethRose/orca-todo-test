@@ -25,6 +25,25 @@ export interface TodoStorage {
 
 export const STORAGE_KEY = "todos";
 
+function memoryStorage(): TodoStorage {
+	const data = new Map<string, string>();
+	return {
+		getItem: (key) => data.get(key) ?? null,
+		setItem: (key, value) => {
+			data.set(key, value);
+		},
+	};
+}
+
+// Reading window.localStorage itself can throw when storage is blocked.
+export function openStorage(getStorage: () => TodoStorage): TodoStorage {
+	try {
+		return getStorage();
+	} catch {
+		return memoryStorage();
+	}
+}
+
 export function saveTodos(storage: TodoStorage, todos: Todo[]): void {
 	storage.setItem(STORAGE_KEY, JSON.stringify(todos));
 }
@@ -48,5 +67,11 @@ export function loadTodos(storage: TodoStorage): Todo[] {
 	} catch {
 		return [];
 	}
-	return Array.isArray(parsed) ? parsed.filter(isTodo) : [];
+	if (!Array.isArray(parsed)) return [];
+	const seen = new Set<string>();
+	return parsed.filter((item): item is Todo => {
+		if (!isTodo(item) || seen.has(item.id)) return false;
+		seen.add(item.id);
+		return true;
+	});
 }

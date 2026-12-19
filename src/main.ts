@@ -3,6 +3,7 @@ import {
 	addTodo,
 	deleteTodo,
 	loadTodos,
+	openStorage,
 	saveTodos,
 	type Todo,
 	toggleTodo,
@@ -18,13 +19,14 @@ const form = getElement<HTMLFormElement>('[data-testid="todo-form"]');
 const input = getElement<HTMLInputElement>('[data-testid="todo-input"]');
 const list = getElement<HTMLUListElement>('[data-testid="todo-list"]');
 
-let todos: Todo[] = loadTodos(localStorage);
+const storage = openStorage(() => window.localStorage);
+let todos: Todo[] = loadTodos(storage);
 
 function update(next: Todo[]): void {
 	todos = next;
 	render();
 	try {
-		saveTodos(localStorage, todos);
+		saveTodos(storage, todos);
 	} catch (error) {
 		console.warn("Could not save todos", error);
 	}
